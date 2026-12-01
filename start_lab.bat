@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title KHOI DONG HE THONG GITOPS CISCO - GITEA & AWX (100%% LOCAL)
+title KHOI DONG HE THONG GITOPS CISCO - GITHUB & GITEA LOCAL
 cls
 echo ======================================================================
-echo    HE THONG TU DONG HOA CAU HINH MANG (IaC) GITOPS - 100%% LOCAL
+echo    HE THONG TU DONG HOA CAU HINH MANG (IaC) GITOPS - DUAL PIPELINE
 echo ======================================================================
 echo.
 
@@ -14,9 +14,8 @@ timeout /t 5 >nul
 echo [2/5] Khoi dong Cisco SSH Bridge (Port 2221: Edge, 2223: Core, 2222: Switch)...
 start "Cisco SSH Bridge (Port 2221-Edge, 2223-Core, 2222-Switch)" cmd /k "cd /d d:\Qtmv2 && python cisco_bridge.py"
 
-echo [3/5] Bo qua Cloudflare Tunnel - Su dung Gitea Local + Ten mien co dinh!
-echo       - AWX Dashboard : http://awx.gitops.local
-echo       - Gitea Server  : http://gitea.gitops.local
+echo [3/5] Bat Tailscale Funnel (Ten mien Public CO DINH thay cho Cloudflare)...
+wsl -d kali-linux -u root -- tailscale funnel --bg http://10.43.248.169:80
 
 echo [4/5] Dong bo IP mang & Ten mien co dinh (awx.gitops.local / gitea.gitops.local)...
 python d:\Qtmv2\sync_network_ip.py
@@ -36,15 +35,19 @@ start http://gitea.gitops.local
 
 echo.
 echo ======================================================================
-echo                       KHOI DONG HOAN TAT (OFFLINE READY)!
+echo                       KHOI DONG HOAN TAT (DUAL GITOPS)!
 echo ======================================================================
-echo 1. AWX Web UI   : http://awx.gitops.local   (hoac http://%CURRENT_WSL_IP%:30080)
-echo    - Dang nhap  : admin / AdminPassword@123
-echo 2. Gitea Local  : http://gitea.gitops.local (hoac http://%CURRENT_WSL_IP%:30300)
-echo    - Dang nhap  : gitops / AdminPassword@123
-echo 3. Quy trinh GitOps Offline:
-echo    - Sua code -> git commit -am "..." -> git push local main
-echo    - Gitea tu dong ban Webhook noi bo K3s kich hoat AWX ngay lap tuc!
+echo 1. AWX Web UI     : http://awx.gitops.local (hoac http://%CURRENT_WSL_IP%:30080)
+echo    - Dang nhap    : admin / AdminPassword@123
+echo 2. Gitea Local    : http://gitea.gitops.local (hoac http://%CURRENT_WSL_IP%:30300)
+echo    - Dang nhap    : gitops / AdminPassword@123
+echo 3. Public URL Co Dinh (Tailscale Funnel - Khong bao gio doi):
+echo    - https://desktop-8tfgqj5.taild1595c.ts.net
+echo    - GitHub Webhook URL:
+echo      https://desktop-8tfgqj5.taild1595c.ts.net/api/v2/job_templates/10/github/
+echo 4. Hai che do GitOps:
+echo    - Online (GitHub) : git push origin main -> Template 10 (Deploy-Cisco-Network)
+echo    - Offline (Local) : git push local main  -> Template 13 (Deploy-Cisco-Network-Local)
 echo ======================================================================
 echo Giu cac cua so CMD dang chay trong suot buoi demo!
 echo.
