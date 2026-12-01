@@ -29,6 +29,20 @@ if exist "C:\Program Files\GNS3\gns3.exe" (
     echo [!] Khong tim thay GNS3 tai C:\Program Files\GNS3\gns3.exe. Hay mo GNS3 thu cong.
 )
 
+echo [*] Dang cho AWX va Gitea khoi dong xong (khoang 15-40 giay)...
+python -c "import time, urllib.request
+for i in range(25):
+    try:
+        s1 = urllib.request.urlopen('http://awx.gitops.local/api/v2/ping/', timeout=2).status
+        s2 = urllib.request.urlopen('http://gitea.gitops.local/api/v1/version', timeout=2).status
+        if s1 == 200 and s2 == 200:
+            print('[+] AWX va Gitea da san sang!')
+            break
+    except Exception:
+        print(f'    Dang cho dich vu san sang ({i+1}/25)...')
+        time.sleep(3)
+"
+
 echo Mo trinh duyet truy cap AWX & Gitea Local...
 start http://awx.gitops.local
 start http://gitea.gitops.local
