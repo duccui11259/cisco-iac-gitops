@@ -109,17 +109,21 @@ def sync_windows_hosts(wsl_ip):
         print(f"[+] Updated Windows hosts: {target_line}")
     except PermissionError:
         print("[!] Updating Windows hosts requires Administrator privileges (accept UAC prompt)...")
-        ps_cmd = (
+        ps_script = (
             f"$p = '{hosts_path}'; "
-            f"$c = Get-Content $p | Where-Object {{ $_ -notmatch 'gitops\\.local' }}; "
+            f"$c = @(Get-Content $p | Where-Object {{ $_ -notmatch 'gitops\\.local' }}); "
             f"$c += '{target_line}'; "
             f"Set-Content -Path $p -Value $c -Encoding ASCII"
         )
-        subprocess.run([
-            "powershell", "-Command",
-            f"Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command \"{ps_cmd}\"'"
+        encoded = base64.b64encode(ps_script.encode("utf-16-le")).decode("ascii")
+        res = subprocess.run([
+            "powershell", "-NoProfile", "-Command",
+            f"Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -EncodedCommand {encoded}'"
         ])
-        print(f"[+] Synced fixed domains via elevated prompt: {target_line}")
+        if res.returncode == 0:
+            print(f"[+] Synced fixed domains via elevated prompt: {target_line}")
+        else:
+            print(f"[-] Elevated update canceled or failed. Fallback URLs: http://{wsl_ip}:30080 (AWX), http://{wsl_ip}:30300 (Gitea)")
     except Exception as e:
         print(f"[-] Failed updating Windows hosts: {e}")
 
