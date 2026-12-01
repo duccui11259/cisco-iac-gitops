@@ -8,7 +8,8 @@ echo ======================================================================
 echo.
 
 echo [1/5] Khoi dong WSL2 (Kali) & Kubernetes K3s (AWX + Gitea)...
-start "WSL2 K3s KeepAlive (Khong dong cua so nay)" /min cmd /c "wsl -d kali-linux -u root -- sh -c 'systemctl start k3s && sleep infinity'"
+wsl -d kali-linux -u root -- systemctl start k3s
+start "WSL2 K3s KeepAlive (Khong dong cua so nay)" /min wsl -d kali-linux -u root -- sleep infinity
 timeout /t 5 >nul
 
 echo [2/5] Khoi dong Cisco SSH Bridge (Port 2221: Edge, 2223: Core, 2222: Switch)...
