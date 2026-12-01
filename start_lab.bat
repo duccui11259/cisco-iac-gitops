@@ -57,9 +57,9 @@ echo    - Dang nhap    : admin / AdminPassword@123
 echo 2. Gitea Local    : http://gitea.gitops.local (hoac http://%CURRENT_WSL_IP%:30300)
 echo    - Dang nhap    : gitops / AdminPassword@123
 echo 3. Public URL Co Dinh (Tailscale Funnel - Khong bao gio doi):
-echo    - https://desktop-8tfgqj5.taild1595c.ts.net
+echo    - https://awx-gitops.tailc870f4.ts.net
 echo    - GitHub Webhook URL:
-echo      https://desktop-8tfgqj5.taild1595c.ts.net/api/v2/job_templates/10/github/
+echo      https://awx-gitops.tailc870f4.ts.net/api/v2/job_templates/10/github/
 echo 4. Hai che do GitOps:
 echo    - Online (GitHub) : git push origin main -> Template 10 (Deploy-Cisco-Network)
 echo    - Offline (Local) : git push local main  -> Template 13 (Deploy-Cisco-Network-Local)
