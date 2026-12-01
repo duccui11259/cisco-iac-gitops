@@ -75,10 +75,60 @@ def update_awx_hosts(wsl_ip, win_ip):
     except Exception as e:
         print(f"[-] Error querying or updating AWX hosts: {e}")
 
+def sync_windows_hosts(wsl_ip):
+    hosts_path = r"C:\Windows\System32\drivers\etc\hosts"
+    target_line = f"{wsl_ip} awx.gitops.local gitea.gitops.local"
+    try:
+        with open(hosts_path, "r", encoding="utf-8", errors="ignore") as f:
+            lines = f.readlines()
+    except Exception as e:
+        print(f"[-] Could not read Windows hosts file: {e}")
+        return
+
+    new_lines = []
+    already_synced = False
+    for line in lines:
+        if "awx.gitops.local" in line or "gitea.gitops.local" in line:
+            if line.strip() == target_line:
+                already_synced = True
+            continue
+        new_lines.append(line)
+
+    if already_synced:
+        print(f"[+] Fixed domains already synced: awx.gitops.local & gitea.gitops.local -> {wsl_ip}")
+        return
+
+    if new_lines and not new_lines[-1].endswith("\n"):
+        new_lines[-1] += "\n"
+    new_lines.append(target_line + "\n")
+    content = "".join(new_lines)
+
+    try:
+        with open(hosts_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        print(f"[+] Updated Windows hosts: {target_line}")
+    except PermissionError:
+        print("[!] Updating Windows hosts requires Administrator privileges (accept UAC prompt)...")
+        ps_cmd = (
+            f"$p = '{hosts_path}'; "
+            f"$c = Get-Content $p | Where-Object {{ $_ -notmatch 'gitops\\.local' }}; "
+            f"$c += '{target_line}'; "
+            f"Set-Content -Path $p -Value $c -Encoding ASCII"
+        )
+        subprocess.run([
+            "powershell", "-Command",
+            f"Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command \"{ps_cmd}\"'"
+        ])
+        print(f"[+] Synced fixed domains via elevated prompt: {target_line}")
+    except Exception as e:
+        print(f"[-] Failed updating Windows hosts: {e}")
+
 if __name__ == "__main__":
     wsl_ip = get_wsl_ip()
     win_ip = get_win_ip()
     print(f"[i] WSL IP: {wsl_ip}")
     print(f"[i] Windows Host IP: {win_ip}")
+    if wsl_ip:
+        sync_windows_hosts(wsl_ip)
     if wsl_ip and win_ip:
         update_awx_hosts(wsl_ip, win_ip)

@@ -1,49 +1,51 @@
 @echo off
 chcp 65001 >nul
-title KHOI DONG HE THONG GITOPS CISCO - AWX
+title KHOI DONG HE THONG GITOPS CISCO - GITEA & AWX (100%% LOCAL)
 cls
 echo ======================================================================
-echo    HỆ THỐNG TỰ ĐỘNG HÓA CẤU HÌNH MẠNG (IaC) GITOPS - CISCO & AWX
+echo    HE THONG TU DONG HOA CAU HINH MANG (IaC) GITOPS - 100%% LOCAL
 echo ======================================================================
 echo.
 
-echo [1/5] Kiểm tra và kích hoạt WSL2 (Kali) & Kubernetes K3s (AWX)...
-wsl -d kali-linux -u root -- systemctl start k3s
-timeout /t 3 >nul
+echo [1/5] Khoi dong WSL2 (Kali) & Kubernetes K3s (AWX + Gitea)...
+start "WSL2 K3s KeepAlive (Khong dong cua so nay)" /min cmd /c "wsl -d kali-linux -u root -- sh -c 'systemctl start k3s && sleep infinity'"
+timeout /t 5 >nul
 
-echo [2/5] Khởi động Cisco SSH Bridge (Port 2221: Edge, 2223: Core, 2222: Switch)...
+echo [2/5] Khoi dong Cisco SSH Bridge (Port 2221: Edge, 2223: Core, 2222: Switch)...
 start "Cisco SSH Bridge (Port 2221-Edge, 2223-Core, 2222-Switch)" cmd /k "cd /d d:\Qtmv2 && python cisco_bridge.py"
 
-echo [3/5] Khởi động Cloudflare Tunnel cho AWX Webhook...
-start "Cloudflare Tunnel (AWX Webhook Public URL)" cmd /k "wsl -d kali-linux -u root -- cloudflared tunnel --url http://10.43.248.169:80"
+echo [3/5] Bo qua Cloudflare Tunnel - Su dung Gitea Local + Ten mien co dinh!
+echo       - AWX Dashboard : http://awx.gitops.local
+echo       - Gitea Server  : http://gitea.gitops.local
 
-echo [4/5] Đồng bộ địa chỉ IP mạng tự động (Chống đổi IP)...
+echo [4/5] Dong bo IP mang & Ten mien co dinh (awx.gitops.local / gitea.gitops.local)...
 python d:\Qtmv2\sync_network_ip.py
 
 for /f "tokens=1" %%i in ('wsl -d kali-linux -u root -- hostname -I') do set CURRENT_WSL_IP=%%i
 
-echo [5/5] Mở phòng Lab GNS3 (Lab-GitOps-Cisco)...
+echo [5/5] Mo phong Lab GNS3 (Lab-GitOps-Cisco)...
 if exist "C:\Program Files\GNS3\gns3.exe" (
     start "" "C:\Program Files\GNS3\gns3.exe" "C:\Users\TechCare\GNS3\projects\Lab-GitOps-Cisco\Lab-GitOps-Cisco.gns3"
 ) else (
-    echo [!] Không tìm thấy GNS3 tại C:\Program Files\GNS3\gns3.exe. Hãy mở GNS3 thủ công.
+    echo [!] Khong tim thay GNS3 tai C:\Program Files\GNS3\gns3.exe. Hay mo GNS3 thu cong.
 )
 
-echo Mở trình duyệt truy cập AWX Web Dashboard tại http://%CURRENT_WSL_IP%:30080...
-start http://%CURRENT_WSL_IP%:30080
+echo Mo trinh duyet truy cap AWX & Gitea Local...
+start http://awx.gitops.local
+start http://gitea.gitops.local
 
 echo.
 echo ======================================================================
-echo                       KHỞI ĐỘNG HOÀN TẤT!
+echo                       KHOI DONG HOAN TAT (OFFLINE READY)!
 echo ======================================================================
-echo Địa chỉ AWX hiện tại: http://%CURRENT_WSL_IP%:30080
-echo 1. Trên GNS3: Bấm nút ▶ (Play màu xanh lá) để Start 2 thiết bị R1 và R3.
-echo 2. Trên cửa sổ Cloudflare Tunnel:
-echo    - Tìm dòng: https://xxxx-xxxx.trycloudflare.com
-echo    - Cập nhật vào GitHub Webhook nếu muốn tự động hóa qua 'git push'.
-echo 3. AWX Web UI: http://%CURRENT_WSL_IP%:30080 (admin / AdminPassword@123)
-echo    - Template: 'Deploy-Cisco-Network' (ID: 10)
+echo 1. AWX Web UI   : http://awx.gitops.local   (hoac http://%CURRENT_WSL_IP%:30080)
+echo    - Dang nhap  : admin / AdminPassword@123
+echo 2. Gitea Local  : http://gitea.gitops.local (hoac http://%CURRENT_WSL_IP%:30300)
+echo    - Dang nhap  : gitops / AdminPassword@123
+echo 3. Quy trinh GitOps Offline:
+echo    - Sua code -> git commit -am "..." -> git push local main
+echo    - Gitea tu dong ban Webhook noi bo K3s kich hoat AWX ngay lap tuc!
 echo ======================================================================
-echo Giữ các cửa sổ CMD đang chạy trong suốt buổi demo!
+echo Giu cac cua so CMD dang chay trong suot buoi demo!
 echo.
 pause
