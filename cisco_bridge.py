@@ -163,12 +163,27 @@ def run_bridge(listen_port, telnet_port, name):
             print(f"[{name}] Accept error: {e}", flush=True)
 
 if __name__ == "__main__":
-    t_r = threading.Thread(target=run_bridge, args=(2221, 5000, "router-edge"), daemon=True)
-    t_c = threading.Thread(target=run_bridge, args=(2223, 5001, "router-core"), daemon=True)
-    t_s = threading.Thread(target=run_bridge, args=(2222, 5003, "switch-access"), daemon=True)
-    t_r.start()
-    t_c.start()
-    t_s.start()
-    print("Cisco SSH Bridge daemon active (router-edge: 2221, router-core: 2223, switch-access: 2222).", flush=True)
+    import json
+    map_path = r"d:\Qtmv2\devices_map.json"
+    if os.path.exists(map_path):
+        with open(map_path, "r", encoding="utf-8") as f:
+            devices = json.load(f).get("devices", {})
+        for dev_name, cfg in devices.items():
+            t = threading.Thread(
+                target=run_bridge,
+                args=(cfg["ssh_port"], cfg["telnet_port"], dev_name),
+                daemon=True,
+            )
+            t.start()
+        summary = ", ".join(f"{k}:{v['ssh_port']}->{v['telnet_port']}" for k, v in devices.items())
+        print(f"Cisco SSH Bridge daemon active ({len(devices)} devices): {summary}", flush=True)
+    else:
+        t_r = threading.Thread(target=run_bridge, args=(2221, 5000, "router-edge"), daemon=True)
+        t_c = threading.Thread(target=run_bridge, args=(2223, 5001, "router-core"), daemon=True)
+        t_s = threading.Thread(target=run_bridge, args=(2222, 5003, "switch-access"), daemon=True)
+        t_r.start()
+        t_c.start()
+        t_s.start()
+        print("Cisco SSH Bridge daemon active (router-edge: 2221, router-core: 2223, switch-access: 2222).", flush=True)
     while True:
         time.sleep(1)

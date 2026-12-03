@@ -43,12 +43,20 @@ def update_awx_hosts(wsl_ip, win_ip):
         print("[-] AWX not responding yet, skipping host update.")
         return
 
-    # Map host names to their SSH Bridge ports
+    # Map host names to their SSH Bridge ports from devices_map.json (fallback to defaults)
     port_map = {
         "router-edge": 2221,
         "router-core": 2223,
         "switch-access": 2222
     }
+    map_file = r"d:\Qtmv2\devices_map.json"
+    if os.path.exists(map_file):
+        try:
+            with open(map_file, "r", encoding="utf-8") as mf:
+                devs = json.load(mf).get("devices", {})
+                port_map = {k: v["ssh_port"] for k, v in devs.items()}
+        except Exception as me:
+            print(f"[!] Could not read devices_map.json: {me}")
 
     try:
         req = urllib.request.Request(f"{base_url}/api/v2/inventories/2/hosts/")

@@ -1,0 +1,15 @@
+{
+  "devices": {
+    "router-edge":   {"group": "routers",  "ssh_port": 2221, "telnet_port": 5000, "enabled_by_default": true},
+    "switch-access": {"group": "switches", "ssh_port": 2222, "telnet_port": 5003, "enabled_by_default": true},
+    "router-core":   {"group": "routers",  "ssh_port": 2223, "telnet_port": 5001, "enabled_by_default": false},
+    "router-1":      {"group": "routers",  "ssh_port": 2224, "telnet_port": 5002, "enabled_by_default": false},
+    "router-2":      {"group": "routers",  "ssh_port": 2225, "telnet_port": 5004, "enabled_by_default": false},
+    "router-3":      {"group": "routers",  "ssh_port": 2226, "telnet_port": 5005, "enabled_by_default": false},
+    "router-4":      {"group": "routers",  "ssh_port": 2227, "telnet_port": 5006, "enabled_by_default": false},
+    "switch-1":      {"group": "switches", "ssh_port": 2228, "telnet_port": 5007, "enabled_by_default": false},
+    "switch-2":      {"group": "switches", "ssh_port": 2229, "telnet_port": 5008, "enabled_by_default": false},
+    "switch-3":      {"group": "switches", "ssh_port": 2230, "telnet_port": 5009, "enabled_by_default": false},
+    "switch-4":      {"group": "switches", "ssh_port": 2231, "telnet_port": 5010, "enabled_by_default": false}
+  }
+}

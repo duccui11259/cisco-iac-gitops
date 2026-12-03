@@ -1,0 +1,43 @@
+---
+# =====================================================================
+# CAU HINH SAN CHO ROUTER-2 (DU PHONG DEMO / THI THUC HANH)
+# =====================================================================
+
+l3_interfaces:
+  - name: FastEthernet0/0
+    description: "CONG UPLINK / WAN KET NOI RA NGOAI"
+    # Neu noi vao node NAT GNS3: doi dhcp thanh true va bo comment nat: outside + nat_overload
+    dhcp: false
+    ipv4:
+      - address: 10.1.2.1
+        netmask: 255.255.255.252
+    # nat: outside
+    enabled: true
+
+  - name: FastEthernet0/1
+    description: "CONG LAN KET NOI XUONG SWITCH-2"
+    ipv4:
+      - address: 192.168.102.1
+        netmask: 255.255.255.0
+    # nat: inside
+    enabled: true
+
+  - name: Loopback0
+    description: "ROUTER-ID VA MANAGEMENT"
+    ipv4:
+      - address: 10.255.255.12
+        netmask: 255.255.255.255
+    enabled: true
+
+ospf_router_id: "10.255.255.12"
+ospf_networks:
+  - "10.1.2.0 0.0.0.3 area 0"
+  - "192.168.102.0 0.0.0.255 area 0"
+  - "10.255.255.12 0.0.0.0 area 0"
+
+# Bo chu thich ben duoi neu muon Router-2 chay NAT ra Internet qua Fa0/0:
+# nat_overload:
+#   acl: 1
+#   network: "192.168.0.0"
+#   wildcard: "0.0.255.255"
+#   outside_interface: "FastEthernet0/0"

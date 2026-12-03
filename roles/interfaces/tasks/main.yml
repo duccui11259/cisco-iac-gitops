@@ -1,6 +1,6 @@
 ---
 # =====================================================================
-# ROLE: INTERFACES - CẤU HÌNH CHI TIẾT CỔNG LỚP 2 VÀ CỔNG LỚP 3
+# ROLE: INTERFACES - CẤU HÌNH CHI TIẾT CỔNG LỚP 2, LỚP 3 & NAT
 # =====================================================================
 
 # 1. Cấu hình cổng Switchport L2 (Access / Trunk) cho Switch
@@ -34,12 +34,14 @@
       - "ip default-gateway {{ default_gateway }}"
   when: default_gateway is defined
 
-# 4. Cấu hình địa chỉ IP cho cổng Router L3 (Physical, Sub-interface, Loopback)
+# 4. Cấu hình địa chỉ IP, Encapsulation (Sub-interface) & NAT cho cổng Router L3
 - name: "Cau hinh dia chi IP tren cong Router L3"
   cisco.ios.ios_config:
     lines:
       - "description {{ item.description | default('') }}"
-      - "ip address {{ item.ipv4[0].address }} {{ item.ipv4[0].netmask }}"
+      - "{{ 'encapsulation dot1Q ' ~ item.encapsulation if item.encapsulation is defined else '!' }}"
+      - "{{ 'ip address dhcp' if (item.dhcp | default(false)) else ('ip address ' ~ item.ipv4[0].address ~ ' ' ~ item.ipv4[0].netmask) }}"
+      - "{{ 'ip nat ' ~ item.nat if item.nat is defined else '!' }}"
       - "no shutdown"
     parents: "interface {{ item.name }}"
   loop: "{{ l3_interfaces | default([]) }}"
@@ -52,3 +54,11 @@
       - "ip route {{ item.destination }} {{ item.netmask }} {{ item.next_hop }}"
   loop: "{{ static_routes | default([]) }}"
   when: static_routes is defined
+
+# 6. Cấu hình NAT Overload (PAT) ra Internet nếu có khai báo
+- name: "Cau hinh NAT Overload (PAT) ra ngoai cho Router"
+  cisco.ios.ios_config:
+    lines:
+      - "access-list {{ nat_overload.acl | default(1) }} permit {{ nat_overload.network | default('192.168.0.0') }} {{ nat_overload.wildcard | default('0.0.255.255') }}"
+      - "ip nat inside source list {{ nat_overload.acl | default(1) }} interface {{ nat_overload.outside_interface }} overload"
+  when: nat_overload is defined

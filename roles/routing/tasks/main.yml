@@ -5,8 +5,6 @@
 
 - name: "Cau hinh tien trinh dinh tuyen OSPF Process 1 vung Area 0"
   cisco.ios.ios_config:
-    lines:
-      - "router-id 10.255.255.1"
-      - "network 10.0.0.0 0.0.0.3 area 0"
-      - "network 10.255.255.1 0.0.0.0 area 0"
+    lines: "{{ ['router-id ' ~ (ospf_router_id | default('10.255.255.1'))] + (ospf_networks | default(['10.0.0.0 0.0.0.3 area 0', '10.255.255.1 0.0.0.0 area 0']) | map('regex_replace', '^', 'network ') | list) }}"
     parents: "router ospf 1"
+  when: ospf_router_id is defined or inventory_hostname == 'router-edge'

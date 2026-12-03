@@ -1,0 +1,39 @@
+---
+# =====================================================================
+# CAU HINH SAN CHO SWITCH-1 (DU PHONG DEMO / THI THUC HANH)
+# =====================================================================
+
+l2_interfaces:
+  - name: FastEthernet1/1
+    mode: access
+    access:
+      vlan: 10
+    description: "PC PHONG KE TOAN (VLAN 10)"
+
+  - name: FastEthernet1/2
+    mode: access
+    access:
+      vlan: 20
+    description: "PC PHONG KY THUAT (VLAN 20)"
+
+  - name: FastEthernet1/3
+    mode: access
+    access:
+      vlan: 50
+    description: "PC PHONG MARKETING (VLAN 50)"
+
+  - name: FastEthernet1/15
+    mode: trunk
+    trunk:
+      allowed_vlans: "1-1005"
+    description: "UPLINK TRUNK KET NOI LEN ROUTER"
+
+svi_interfaces:
+  - name: Vlan1
+    description: "IP QUAN TRI SVI SWITCH-1"
+    ipv4:
+      - address: 192.168.99.11
+        netmask: 255.255.255.0
+    enabled: true
+
+default_gateway: 192.168.99.1
