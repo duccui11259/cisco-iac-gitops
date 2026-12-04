@@ -40,7 +40,7 @@
     lines:
       - "description {{ item.description | default('') }}"
       - "{{ 'encapsulation dot1Q ' ~ item.encapsulation if item.encapsulation is defined else '!' }}"
-      - "{{ 'ip address dhcp' if (item.dhcp | default(false)) else ('ip address ' ~ item.ipv4[0].address ~ ' ' ~ item.ipv4[0].netmask) }}"
+      - "{{ 'ip address dhcp' if (item.dhcp | default(false)) else ('ip address ' ~ item.ipv4[0].address ~ ' ' ~ item.ipv4[0].netmask if item.ipv4 is defined else '!') }}"
       - "{{ 'ip nat ' ~ item.nat if item.nat is defined else '!' }}"
       - "no shutdown"
     parents: "interface {{ item.name }}"

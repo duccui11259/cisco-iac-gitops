@@ -4,14 +4,18 @@
 # =====================================================================
 
 l3_interfaces:
-  - name: GigabitEthernet0/0
+  - name: FastEthernet0/0
     description: "KET NOI ROUTER-EDGE WAN"
     ipv4:
       - address: 10.0.0.2
         netmask: 255.255.255.252
     enabled: true
 
-  - name: GigabitEthernet0/1.10
+  - name: FastEthernet0/1
+    description: "TRUNK SUB-INTERFACE XUONG SWITCH-ACCESS"
+    enabled: true
+
+  - name: FastEthernet0/1.10
     description: "GATEWAY CHO PHONG KE TOAN (VLAN 10)"
     ipv4:
       - address: 192.168.10.1
@@ -19,7 +23,7 @@ l3_interfaces:
     encapsulation: 10
     enabled: true
 
-  - name: GigabitEthernet0/1.20
+  - name: FastEthernet0/1.20
     description: "GATEWAY CHO PHONG KY THUAT (VLAN 20)"
     ipv4:
       - address: 192.168.20.1
@@ -33,3 +37,10 @@ l3_interfaces:
       - address: 10.255.255.2
         netmask: 255.255.255.255
     enabled: true
+
+ospf_router_id: "10.255.255.2"
+ospf_networks:
+  - "10.0.0.0 0.0.0.3 area 0"
+  - "192.168.10.0 0.0.0.255 area 0"
+  - "192.168.20.0 0.0.0.255 area 0"
+  - "10.255.255.2 0.0.0.0 area 0"
